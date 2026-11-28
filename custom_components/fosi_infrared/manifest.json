@@ -1,6 +1,7 @@
 {
   "domain": "fosi_infrared",
   "name": "Fosi Audio Infrared",
+  "categories": ["media_entertainment.speakers_audio"],
   "codeowners": ["@cwildfoerster"],
   "config_flow": true,
   "connectivity": ["infrared"],
