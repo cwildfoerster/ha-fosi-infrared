@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="custom_components/fosi_infrared/brand/logo.png" alt="Fosi Audio" height="80">
+  <img src="images/logo-card.png" alt="Fosi Audio" height="90">
 </p>
 
 # Fosi Audio Infrared for Home Assistant
@@ -81,7 +81,7 @@ Home Assistant's hassfest and the HACS validation, on every push and weekly.
 The code is under the [MIT License](LICENSE).
 
 The Fosi Audio name and logo are trademarks of Fosi Audio. The logo files in
-`custom_components/fosi_infrared/brand/` are taken from
+`custom_components/fosi_infrared/brand/` and `images/` are taken from
 [fosiaudio.com](https://fosiaudio.com/) and are only used to show which brand this
 integration works with. All rights to them remain with Fosi Audio, and they are not
 covered by the MIT License. This project is not affiliated with, endorsed or sponsored by
