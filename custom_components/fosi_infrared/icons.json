@@ -1,0 +1,53 @@
+{
+  "entity": {
+    "button": {
+      "power": {
+        "default": "mdi:power"
+      },
+      "mute": {
+        "default": "mdi:volume-mute"
+      },
+      "volume_up": {
+        "default": "mdi:volume-plus"
+      },
+      "volume_down": {
+        "default": "mdi:volume-minus"
+      },
+      "play_pause": {
+        "default": "mdi:play-pause"
+      },
+      "next": {
+        "default": "mdi:skip-next"
+      },
+      "previous": {
+        "default": "mdi:skip-previous"
+      },
+      "coax": {
+        "default": "mdi:audio-input-rca"
+      },
+      "optical": {
+        "default": "mdi:audio-input-stereo-minijack"
+      },
+      "usb": {
+        "default": "mdi:usb"
+      },
+      "hdmi": {
+        "default": "mdi:video-input-hdmi"
+      },
+      "bluetooth": {
+        "default": "mdi:bluetooth"
+      },
+      "display": {
+        "default": "mdi:monitor"
+      }
+    },
+    "event": {
+      "received_command": {
+        "default": "mdi:remote"
+      },
+      "received_code": {
+        "default": "mdi:remote-tv"
+      }
+    }
+  }
+}

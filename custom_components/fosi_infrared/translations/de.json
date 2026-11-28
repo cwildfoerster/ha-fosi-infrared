@@ -1,0 +1,118 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Dieses Gerät ist mit diesem Infrarotsender bereits eingerichtet.",
+      "no_emitters": "Kein Infrarotsender gefunden. Richte zuerst ein Gerät mit Infrarotsender ein."
+    },
+    "step": {
+      "user": {
+        "title": "Fosi-Audio-Gerät einrichten",
+        "description": "Wähle das Modell und den Infrarotsender. Mit einem Infrarotempfänger meldet das Gerät außerdem, welche Fernbedienungscodes ankommen.",
+        "data": {
+          "model": "Modell",
+          "infrared_emitter_entity_id": "Infrarotsender",
+          "infrared_receiver_entity_id": "Infrarotempfänger"
+        },
+        "data_description": {
+          "model": "Das Fosi-Audio-Gerät, das gesteuert wird.",
+          "infrared_emitter_entity_id": "Sendet die Codes der Fernbedienung.",
+          "infrared_receiver_entity_id": "Optional. Meldet empfangene Codes, auch zum Anlernen einer weiteren Fernbedienung."
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "power": {
+        "name": "Ein/Aus"
+      },
+      "mute": {
+        "name": "Stumm"
+      },
+      "volume_up": {
+        "name": "Lauter"
+      },
+      "volume_down": {
+        "name": "Leiser"
+      },
+      "play_pause": {
+        "name": "Wiedergabe/Pause"
+      },
+      "next": {
+        "name": "Nächster Titel"
+      },
+      "previous": {
+        "name": "Vorheriger Titel"
+      },
+      "coax": {
+        "name": "Eingang Koaxial"
+      },
+      "optical": {
+        "name": "Eingang Optisch"
+      },
+      "usb": {
+        "name": "Eingang USB"
+      },
+      "hdmi": {
+        "name": "Eingang HDMI"
+      },
+      "bluetooth": {
+        "name": "Eingang Bluetooth"
+      },
+      "display": {
+        "name": "Anzeige"
+      }
+    },
+    "event": {
+      "received_command": {
+        "name": "Empfangener Befehl",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "power": "Ein/Aus",
+              "mute": "Stumm",
+              "volume_up": "Lauter",
+              "volume_down": "Leiser",
+              "play_pause": "Wiedergabe/Pause",
+              "next": "Nächster Titel",
+              "previous": "Vorheriger Titel",
+              "coax": "Koaxial",
+              "optical": "Optisch",
+              "usb": "USB",
+              "hdmi": "HDMI",
+              "bluetooth": "Bluetooth",
+              "display": "Anzeige",
+              "unknown": "Unbekannt"
+            }
+          }
+        }
+      },
+      "received_code": {
+        "name": "Empfangener IR-Code",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "nec": "NEC",
+              "other": "Anderes Protokoll"
+            }
+          }
+        }
+      }
+    },
+    "media_player": {
+      "fosi": {
+        "state_attributes": {
+          "source": {
+            "state": {
+              "coax": "Koaxial",
+              "optical": "Optisch",
+              "usb": "USB",
+              "hdmi": "HDMI",
+              "bluetooth": "Bluetooth"
+            }
+          }
+        }
+      }
+    }
+  }
+}

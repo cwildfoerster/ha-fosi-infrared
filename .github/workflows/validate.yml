@@ -1,0 +1,38 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # Weekly, so a Home Assistant release that changes the infrared platform shows up.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The version it was built against, and the current release.
+        home-assistant: ["2026.11", "stable"]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run the integration in Home Assistant ${{ matrix.home-assistant }}
+        run: >
+          docker run --rm -v "$PWD:/repo:ro" --entrypoint python3
+          ghcr.io/home-assistant/home-assistant:${{ matrix.home-assistant }}
+          -I /repo/tests/test_integration.py /repo/custom_components/fosi_infrared
