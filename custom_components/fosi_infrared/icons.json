@@ -37,6 +37,9 @@
       "bluetooth": {
         "default": "mdi:bluetooth"
       },
+      "next_input": {
+        "default": "mdi:swap-horizontal"
+      },
       "display": {
         "default": "mdi:monitor"
       }

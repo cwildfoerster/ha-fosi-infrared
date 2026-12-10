@@ -18,8 +18,12 @@ class FosiModel:
 
 
 # Fosi remotes send extended NEC: a 16-bit address and an 8-bit command.
+# The remote that comes with the ZP3 also controls the ZD3, P4 and BT20A Max: its product
+# buttons switch the address. Its buttons a device does not support still send codes.
+#
 # ZD3 codes from the Flipper IRDB (Audio_and_Video_Receivers/Fosi_Audio/Fosi_Audio_ZD3.ir),
-# where the address reads "FA 01" (low byte first).
+# where the address reads "FA 01" (low byte first). The ZP3's remote in ZD3 mode sends the
+# same codes, plus next_input from its mode button, which steps through the inputs.
 ZD3 = FosiModel(
     name="ZD3",
     address=0x01FA,
@@ -36,9 +40,25 @@ ZD3 = FosiModel(
         "usb": 0x11,
         "hdmi": 0x13,
         "bluetooth": 0x15,
+        "next_input": 0x18,
         "display": 0x01,
     },
     sources=("coax", "optical", "usb", "hdmi", "bluetooth"),
 )
 
-MODELS: dict[str, FosiModel] = {"zd3": ZD3}
+# ZP3 codes learned from its remote. Per the manual and a test, the ZP3 only reacts to
+# power, mute, volume and the mode button. Its remote has no direct input buttons.
+ZP3 = FosiModel(
+    name="ZP3",
+    address=0x44FA,
+    commands={
+        "power": 0x0A,
+        "mute": 0x4C,
+        "volume_up": 0x5E,
+        "volume_down": 0x14,
+        "next_input": 0x23,
+    },
+    sources=(),
+)
+
+MODELS: dict[str, FosiModel] = {"zd3": ZD3, "zp3": ZP3}

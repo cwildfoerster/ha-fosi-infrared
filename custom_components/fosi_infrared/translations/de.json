@@ -59,6 +59,9 @@
       "bluetooth": {
         "name": "Eingang Bluetooth"
       },
+      "next_input": {
+        "name": "Nächster Eingang"
+      },
       "display": {
         "name": "Anzeige"
       }
@@ -81,6 +84,7 @@
               "usb": "USB",
               "hdmi": "HDMI",
               "bluetooth": "Bluetooth",
+              "next_input": "Nächster Eingang",
               "display": "Anzeige",
               "unknown": "Unbekannt"
             }

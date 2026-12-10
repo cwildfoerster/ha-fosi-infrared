@@ -16,9 +16,13 @@ an unofficial project, not affiliated with Fosi Audio.
 
 | Model | Codes |
 |---|---|
-| ZD3 (DAC) | Extended NEC, address `0x01FA`, from the [Flipper IRDB](https://github.com/Lucaslhm/Flipper-IRDB/blob/main/Audio_and_Video_Receivers/Fosi_Audio/Fosi_Audio_ZD3.ir) |
+| ZD3 (DAC) | Extended NEC, address `0x01FA`, from the [Flipper IRDB](https://github.com/Lucaslhm/Flipper-IRDB/blob/main/Audio_and_Video_Receivers/Fosi_Audio/Fosi_Audio_ZD3.ir), plus "Next input" learned from Fosi's remote |
+| ZP3 (preamplifier) | Extended NEC, address `0x44FA`, learned from its remote: power, mute, volume and next input |
 
-More models can be learned with the receiver, see [Adding a model](#adding-a-model).
+The remote that comes with the ZP3 also controls the ZD3, P4 and BT20A Max: its product
+buttons switch the address. The P4 and BT20A Max are not included, since nobody could
+test their codes on the devices yet. More models can be learned with the receiver, see
+[Adding a model](#adding-a-model).
 
 ## Requirements
 
@@ -44,10 +48,11 @@ the infrared transmitter and, optionally, the infrared receiver.
 
 ## Entities
 
-- **Media player**: volume steps and input. Fosi remotes toggle power and mute, and the
-  real state of the device is unknown, so those are buttons only and the player always
-  shows "on".
-- **One button per remote code**: power, mute, volume, playback, inputs and display.
+- **Media player**: volume steps, and the input where the remote has a button per input
+  (ZD3). Fosi remotes toggle power and mute, and the real state of the device is unknown,
+  so those are buttons only and the player always shows "on".
+- **One button per remote code**: power, mute, volume and next input, and on the ZD3
+  also playback, the direct inputs and display.
 - With a receiver:
   - **Received command** fires for codes of this model's remote. The receiver also hears
     the transmitter's own codes, so it fires for codes Home Assistant sends too.
@@ -57,7 +62,8 @@ the infrared transmitter and, optionally, the infrared receiver.
 ## Adding a model
 
 1. Set up an existing model with a receiver.
-2. Point the new remote at the receiver and press each button once.
+2. Point the new remote at the receiver and press each button once. On a remote for
+   several Fosi devices, press the device's product button first.
 3. Read `address` and `command` of each press from the history of "Received IR code".
 4. Add a `FosiModel` to [`const.py`](custom_components/fosi_infrared/const.py) and names
    for new code keys to the files in `translations/`, then open a pull request.
@@ -88,4 +94,4 @@ covered by the MIT License. This project is not affiliated with, endorsed or spo
 Fosi Audio.
 
 The ZD3 remote codes come from the [Flipper IRDB](https://github.com/Lucaslhm/Flipper-IRDB)
-(CC0 1.0).
+(CC0 1.0). The ZP3 codes and the ZD3's next input were learned from Fosi's remote.

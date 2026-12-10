@@ -22,6 +22,7 @@ from infrared_protocols.commands.rc5 import RC5Command
 
 from homeassistant import bootstrap, loader
 from homeassistant.components.infrared import InfraredReceivedSignal
+from homeassistant.components.media_player import MediaPlayerEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
@@ -119,13 +120,16 @@ async def main():
 
     print("Sending")
     buttons = sorted(e.unique_id.split("_", 1)[1] for e in reg.entities.values() if e.platform == "fosi_infrared" and e.domain == "button")
-    check("13 buttons, one per ZD3 code", len(buttons) == 13, buttons)
+    check("14 buttons, one per ZD3 code", len(buttons) == 14, buttons)
 
     await hass.services.async_call("button", "press", {"entity_id": ent("button", "power")}, blocking=True)
     check("Power sends NEC address 0x01FA command 0x05 (and decodes back to it)", last_sent() == (0x01FA, 0x05, 0x01FA, 0x05), last_sent())
     c = sent[-1].get_raw_timings()
     data = sum((1 << i) for i in range(32) if -c[3 + 2 * i] > 1000)
     check("on the wire: bytes FA 01 05 FA, as in the Flipper file", data.to_bytes(4, "little") == bytes([0xFA, 0x01, 0x05, 0xFA]), data.to_bytes(4, "little").hex())
+
+    await hass.services.async_call("button", "press", {"entity_id": ent("button", "next_input")}, blocking=True)
+    check("Next input sends 0x18, the mode button of the ZP3's remote in ZD3 mode", last_sent() == (0x01FA, 0x18, 0x01FA, 0x18), last_sent())
 
     mp = ent("media_player", "media_player")
     await hass.services.async_call("media_player", "volume_up", {"entity_id": mp}, blocking=True)
@@ -173,6 +177,50 @@ async def main():
     state_before = hass.states.get(code_ev).state
     receive([9000, -2250, 562]); await hass.async_block_till_done()
     check("NEC repeat frame of a held button: ignored", hass.states.get(code_ev).state == state_before)
+
+    print("ZP3 next to the ZD3, on the same transmitter and receiver")
+    result = await flow.async_init("fosi_infrared", context={"source": "user"})
+    model_selector = next(v for k, v in result["data_schema"].schema.items() if str(k) == "model")
+    options = [(o["value"], o["label"]) for o in model_selector.config["options"]]
+    check("model choice offers ZD3 and ZP3", options == [("zd3", "ZD3"), ("zp3", "ZP3")], options)
+    result = await flow.async_configure(result["flow_id"], {"model": "zp3", "infrared_emitter_entity_id": tx, "infrared_receiver_entity_id": rx})
+    await hass.async_block_till_done()
+    check("creates the entry 'Fosi Audio ZP3'", result["type"] == "create_entry" and result["title"] == "Fosi Audio ZP3", result)
+    zp3 = result["result"]
+    ent3 = lambda platform, suffix: reg.async_get_entity_id(platform, "fosi_infrared", f"{zp3.entry_id}_{suffix}")
+
+    buttons3 = sorted(e.unique_id.split("_", 1)[1] for e in reg.entities.values() if e.config_entry_id == zp3.entry_id and e.domain == "button")
+    check("5 buttons: power, mute, volume, next input", buttons3 == ["mute", "next_input", "power", "volume_down", "volume_up"], buttons3)
+    await hass.services.async_call("button", "press", {"entity_id": ent3("button", "power")}, blocking=True)
+    check("Power sends NEC address 0x44FA command 0x0A (and decodes back to it)", last_sent() == (0x44FA, 0x0A, 0x44FA, 0x0A), last_sent())
+    c = sent[-1].get_raw_timings()
+    data = sum((1 << i) for i in range(32) if -c[3 + 2 * i] > 1000)
+    check("on the wire: bytes FA 44 0A F5", data.to_bytes(4, "little") == bytes([0xFA, 0x44, 0x0A, 0xF5]), data.to_bytes(4, "little").hex())
+    await hass.services.async_call("button", "press", {"entity_id": ent3("button", "next_input")}, blocking=True)
+    check("Next input sends 0x23", last_sent()[:2] == (0x44FA, 0x23), last_sent())
+
+    mp3 = ent3("media_player", "media_player")
+    await hass.services.async_call("media_player", "volume_down", {"entity_id": mp3}, blocking=True)
+    check("media player volume down sends 0x14", last_sent()[:2] == (0x44FA, 0x14), last_sent())
+    s = hass.states.get(mp3)
+    check("media player: volume steps only, no input list (the remote only steps through them)",
+          s.state == "on" and s.attributes.get("supported_features") == MediaPlayerEntityFeature.VOLUME_STEP and "source_list" not in s.attributes, s)
+    names = [hass.states.get(e).attributes.get("friendly_name") for e in (mp3, ent3("button", "power"), ent3("button", "next_input"))]
+    check("German names", names == ["Fosi Audio ZP3", "Fosi Audio ZP3 Ein/Aus", "Fosi Audio ZP3 Nächster Eingang"], names)
+
+    cmd3 = ent3("event", "received_command")
+    zd3_before = hass.states.get(cmd_ev).state
+    receive(NECCommand(address=0x44FA, command=0x5E).get_raw_timings()); await hass.async_block_till_done()
+    check("ZP3 volume up received: the ZP3 fires volume_up, the ZD3 stays quiet",
+          hass.states.get(cmd3).attributes.get("event_type") == "volume_up" and hass.states.get(cmd_ev).state == zd3_before,
+          (hass.states.get(cmd3), hass.states.get(cmd_ev)))
+    zp3_before = hass.states.get(cmd3).state
+    receive(NECCommand(address=0x01FA, command=0x18).get_raw_timings()); await hass.async_block_till_done()
+    check("ZD3 mode button received: the ZD3 fires next_input, the ZP3 stays quiet",
+          hass.states.get(cmd_ev).attributes.get("event_type") == "next_input" and hass.states.get(cmd3).state == zp3_before,
+          (hass.states.get(cmd_ev), hass.states.get(cmd3)))
+    receive(NECCommand(address=0x44FA, command=0x4F).get_raw_timings()); await hass.async_block_till_done()
+    check("play/pause in ZP3 mode, which the ZP3 ignores: 'unknown'", hass.states.get(cmd3).attributes.get("event_type") == "unknown", hass.states.get(cmd3))
 
     print("Availability")
     hass.states.async_set(tx, "unavailable"); await hass.async_block_till_done()
